@@ -176,7 +176,7 @@ class DatabaseUnitTestConfiguration(unittest.TestCase):
             # Create server connection
             engine = sqlalchemy.create_engine(server_url, connect_args=connect_args)
 
-            with engine.connect() as connection:
+            with engine.begin() as connection:
                 # Create database schema if not exist
                 connection.execute(create_database_sql_request)
 
@@ -223,7 +223,7 @@ class DatabaseUnitTestConfiguration(unittest.TestCase):
             # Create server connection
             engine = sqlalchemy.create_engine(server_url, connect_args=connect_args)
 
-            with engine.connect() as connection:
+            with engine.begin() as connection:
                 # Create database schema if not exist
                 connection.execute(drop_database_sql_request)
 

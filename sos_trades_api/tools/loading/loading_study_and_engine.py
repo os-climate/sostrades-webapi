@@ -22,10 +22,9 @@ import sys
 import traceback
 from datetime import datetime, timezone
 from importlib import import_module
-from time import time
+from time import sleep, time
 
 import pandas
-from eventlet import sleep
 from numpy import ndarray
 from sostrades_core.datasets.dataset_mapping import DatasetsMappingException
 from sostrades_core.execution_engine.proxy_discipline import ProxyDiscipline
@@ -119,7 +118,7 @@ def study_case_manager_loading(study_case_manager, no_data, read_only, profile_l
 
     try:
         start_time = time()
-        sleep()
+        sleep(0)
         app.logger.info(f"Loading in background {study_case_manager.study.name}")
         study_case_manager.load_status = LoadStatus.IN_PROGESS
 
@@ -190,7 +189,7 @@ def study_case_manager_update(study_case_manager, values, no_data, read_only):
     from sos_trades_api.server.base_server import app
 
     try:
-        sleep()
+        sleep(0)
         app.logger.info(
             f"Updating in background {study_case_manager.study.name}")
 
@@ -268,7 +267,7 @@ def study_case_manager_update_from_dataset_mapping(study_case_manager, datasets_
     from sos_trades_api.server.base_server import app
     # TODO: really need a new method ? --> ulterior refacto of study_case_manager_update PENDING
     try:
-        sleep()
+        sleep(0)
         app.logger.info(f"Updating in background (from datasets mapping) {study_case_manager.study.name}")
 
         study_case_manager.load_status = LoadStatus.IN_PROGESS
@@ -580,7 +579,7 @@ def study_case_manager_loading_from_usecase_data(study_case_manager, no_data, re
 
     """
     try:
-        sleep()
+        sleep(0)
         from sos_trades_api.models.loaded_study_case import LoadStatus
         from sos_trades_api.server.base_server import app
         app.logger.info(
@@ -660,7 +659,7 @@ def study_case_manager_loading_from_study(study_case_manager, no_data, read_only
     :type: string
     """
     try:
-        sleep()
+        sleep(0)
         from sos_trades_api.models.loaded_study_case import LoadStatus
         from sos_trades_api.server.base_server import app
         app.logger.info(

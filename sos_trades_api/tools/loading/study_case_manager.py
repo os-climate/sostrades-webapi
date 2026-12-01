@@ -20,8 +20,8 @@ import os
 from os.path import join
 from pathlib import Path
 from shutil import copy
+from time import sleep
 
-from eventlet import sleep
 from sostrades_core.execution_engine.proxy_discipline import ProxyDiscipline
 from sostrades_core.study_manager.base_study_manager import BaseStudyManager
 from sostrades_core.tools.dashboard.dashboard import Dashboard

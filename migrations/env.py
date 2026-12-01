@@ -19,7 +19,6 @@ import logging
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -36,13 +35,10 @@ logger = logging.getLogger("alembic.env")
 # target_metadata = mymodel.Base.metadata
 from flask import current_app  # noqa: E402
 
-url = current_app.config.get("SQLALCHEMY_DATABASE_URI").replace("%", "%%")
-
-# add connection args to URL
-parameters = current_app.config.get("SQLALCHEMY_ENGINE_OPTIONS").get("connect_args")
-parameters_string = '&'.join(f"{key}={value}" for key, value in parameters.items())
-full_url = f"{url}?{parameters_string}"
-config.set_main_option("sqlalchemy.url", full_url)
+config.set_main_option(
+    "sqlalchemy.url",
+    str(current_app.extensions["migrate"].db.engine.url).replace("%", "%%"),
+)
 
 target_metadata = current_app.extensions["migrate"].db.metadata
 
@@ -92,13 +88,7 @@ def run_migrations_online():
             if script.upgrade_ops.is_empty():
                 directives[:] = []
                 logger.info("No changes in schema detected.")
-    config_dict = config.get_section(config.config_ini_section)
-    config_dict["sqlalchemy.connect_args"] = parameters
-    connectable = engine_from_config(
-        config_dict,
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
-    )
+    connectable = current_app.extensions["migrate"].db.engine
 
     with connectable.connect() as connection:
         context.configure(

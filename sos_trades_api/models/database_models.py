@@ -15,7 +15,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 '''
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytz
 from sqlalchemy import (
@@ -168,7 +168,7 @@ class Group(db.Model):
                             f"{User.__tablename__}.id",
                             name="fk_group_creator_id"),
                         nullable=True)
-    creation_date = Column(DateTime(timezone=True), server_default=str(datetime.utcnow()))
+    creation_date = Column(DateTime(timezone=True), server_default=str(datetime.now(timezone.utc).replace(tzinfo=None)))
     description = Column(String(255))
     confidential = Column(Boolean, default=False)
     is_default_applicative_group = Column(Boolean, default=False)
@@ -235,11 +235,11 @@ class StudyCase(db.Model):
                             name="fk_study_case_process_id"),
                         nullable=True)
     description = Column(TEXT, index=False, unique=False)
-    creation_date = Column(DateTime(timezone=True), server_default=str(datetime.utcnow()))
+    creation_date = Column(DateTime(timezone=True), server_default=str(datetime.now(timezone.utc).replace(tzinfo=None)))
     creation_status = Column(String(64), index=False, unique=False, server_default=CREATION_DONE)
     reference = Column(String(64), unique=False, nullable=True)
     from_type = Column(String(64), unique=False)
-    modification_date = Column(DateTime(timezone=True), server_default=str(datetime.utcnow()))
+    modification_date = Column(DateTime(timezone=True), server_default=str(datetime.now(timezone.utc).replace(tzinfo=None)))
     user_id_execution_authorised = Column(Integer,
                                           ForeignKey(
                                               f"{User.__tablename__}.id",
@@ -294,7 +294,7 @@ class PodAllocation(db.Model):
     pod_type = Column(String(64), unique=False, nullable=False)
     flavor = Column(String(64), unique=False, nullable=True, server_default="")
     message = Column(Text, index=False, unique=False, nullable=True)
-    creation_date = Column(DateTime(timezone=True), server_default=str(datetime.utcnow()))
+    creation_date = Column(DateTime(timezone=True), server_default=str(datetime.now(timezone.utc).replace(tzinfo=None)))
 
 
     def serialize(self):
@@ -392,7 +392,7 @@ class UserLastOpenedStudy(db.Model):
                                ondelete="CASCADE",
                                name="fk_user_study_last_opened_study_case_id"),
                            nullable=False)
-    opening_date = Column(DateTime(timezone=True), server_default=str(datetime.utcnow()))
+    opening_date = Column(DateTime(timezone=True), server_default=str(datetime.now(timezone.utc).replace(tzinfo=None)))
 
     def serialize(self):
         """
@@ -669,7 +669,7 @@ class Notification(db.Model):
     author = Column(String(94), index=True, unique=False)
     type = Column(String(64), index=True, unique=False)
     message = Column(String(255), unique=False)
-    created = Column(DateTime(timezone=True), server_default=str(datetime.utcnow()), onupdate=str(datetime.utcnow()))
+    created = Column(DateTime(timezone=True), server_default=str(datetime.now(timezone.utc).replace(tzinfo=None)), onupdate=str(datetime.now(timezone.utc).replace(tzinfo=None)))
 
     def serialize(self):
         """
@@ -705,7 +705,7 @@ class StudyCaseChange(db.Model):
     new_value = Column(Text, index=False, unique=False)
     old_value = Column(Text, index=False, unique=False)
     old_value_blob = Column(LargeBinary().with_variant(LONGBLOB, "mysql"), index=False, unique=False)
-    last_modified = Column(DateTime(timezone=True), server_default=str(datetime.utcnow()), onupdate=str(datetime.utcnow()))
+    last_modified = Column(DateTime(timezone=True), server_default=str(datetime.now(timezone.utc).replace(tzinfo=None)), onupdate=str(datetime.now(timezone.utc).replace(tzinfo=None)))
     deleted_columns = Column(TEXT, index=False, unique=False)
 
     dataset_connector_id = Column(TEXT, index=False, unique=False)
@@ -782,7 +782,7 @@ class StudyCaseExecution(db.Model):
     execution_status = Column(String(64), index=True, unique=False, server_default=FINISHED)
     execution_type = Column(String(64), index=True, unique=False, server_default="")
     process_identifier = Column(Integer, index=False, unique=False)
-    creation_date = Column(DateTime(timezone=True), server_default=str(datetime.utcnow()))
+    creation_date = Column(DateTime(timezone=True), server_default=str(datetime.now(timezone.utc).replace(tzinfo=None)))
     requested_by = Column(String(64), index=True, unique=False, server_default="", nullable=False)
     cpu_usage = Column(String(32), index=False, unique=False, server_default="----", nullable=True)
     memory_usage = Column(String(32), index=False, unique=False, server_default="----", nullable=True)
@@ -847,7 +847,7 @@ class StudyCaseLog(db.Model):
                                name="fk_study_case_log_study_case_id"))
     name = Column(Text, index=False, unique=False)
     log_level_name = Column(String(64), index=False, unique=False)
-    created = Column(DateTime(timezone=True), server_default=str(datetime.utcnow()), onupdate=str(datetime.utcnow()))
+    created = Column(DateTime(timezone=True), server_default=str(datetime.now(timezone.utc).replace(tzinfo=None)), onupdate=str(datetime.now(timezone.utc).replace(tzinfo=None)))
     message = Column(Text, index=False, unique=False)
     exception = Column(Text, index=False, unique=False)
 
@@ -879,7 +879,7 @@ class StudyCaseExecutionLog(db.Model):
                                      nullable=True)
     name = Column(Text, index=False, unique=False)
     log_level_name = Column(String(64), index=False, unique=False)
-    created = Column(DateTime(timezone=True), server_default=str(datetime.utcnow()), onupdate=str(datetime.utcnow()))
+    created = Column(DateTime(timezone=True), server_default=str(datetime.now(timezone.utc).replace(tzinfo=None)), onupdate=str(datetime.now(timezone.utc).replace(tzinfo=None)))
     message = Column(Text, index=False, unique=False)
     exception = Column(Text, index=False, unique=False)
 
@@ -909,7 +909,7 @@ class StudyCaseValidation(db.Model):
     namespace = Column(Text, index=False, unique=False)
     validation_comment = Column(Text, index=False, unique=False)
     validation_state = Column(String(64), index=False, unique=False)
-    validation_date = Column(DateTime(timezone=True), server_default=str(datetime.utcnow()), onupdate=str(datetime.utcnow()))
+    validation_date = Column(DateTime(timezone=True), server_default=str(datetime.now(timezone.utc).replace(tzinfo=None)), onupdate=str(datetime.now(timezone.utc).replace(tzinfo=None)))
     validation_user = Column(Text, index=False, unique=False)
     validation_user_department = Column(String(64), index=False, unique=False)
 
@@ -986,7 +986,7 @@ class ReferenceStudyExecutionLog(db.Model):
                               name="fk_reference_study_execution_log_reference_id"))
     name = Column(Text, index=False, unique=False)
     log_level_name = Column(String(64), index=False, unique=False)
-    created = Column(DateTime(timezone=True), server_default=str(datetime.utcnow()), onupdate=str(datetime.utcnow()))
+    created = Column(DateTime(timezone=True), server_default=str(datetime.now(timezone.utc).replace(tzinfo=None)), onupdate=str(datetime.now(timezone.utc).replace(tzinfo=None)))
     message = Column(Text, index=False, unique=False)
     exception = Column(Text, index=False, unique=False)
 
@@ -1011,7 +1011,7 @@ class Link(db.Model):
     label = Column(String(64), index=False, nullable=False)
     description = Column(String(300), index=False, nullable=False)
     user_id = Column(Integer, ForeignKey(f"{User.__tablename__}.id", name="fk_link_user_id"), nullable=True)
-    last_modified = Column(DateTime(timezone=True), server_default=str(datetime.utcnow()), onupdate=str(datetime.utcnow()))
+    last_modified = Column(DateTime(timezone=True), server_default=str(datetime.now(timezone.utc).replace(tzinfo=None)), onupdate=str(datetime.now(timezone.utc).replace(tzinfo=None)))
 
     def serialize(self):
         """
@@ -1034,7 +1034,7 @@ class OAuthState(db.Model):
     is_active = Column(Boolean, default=False)
     is_invalidated = Column(Boolean, default=False)
     state = Column(String(64), index=False, nullable=False)
-    creation_date = Column(DateTime(timezone=True), server_default=str(datetime.utcnow()))
+    creation_date = Column(DateTime(timezone=True), server_default=str(datetime.now(timezone.utc).replace(tzinfo=None)))
     check_date = Column(DateTime(timezone=True), server_default=None, nullable=True)
 
     def serialize(self):
@@ -1059,8 +1059,8 @@ class News(db.Model):
     id = Column(Integer, primary_key=True)
     message = Column(String(300), index=False, unique=False)
     user_id = Column(Integer, ForeignKey(f"{User.__tablename__}.id", name="fk_news_user_id"), nullable=True)
-    creation_date = Column(DateTime(timezone=True), server_default=str(datetime.utcnow()))
-    last_modification_date = Column(DateTime(timezone=True), server_default=str(datetime.utcnow()), nullable=True)
+    creation_date = Column(DateTime(timezone=True), server_default=str(datetime.now(timezone.utc).replace(tzinfo=None)))
+    last_modification_date = Column(DateTime(timezone=True), server_default=str(datetime.now(timezone.utc).replace(tzinfo=None)), nullable=True)
 
     def serialize(self):
         """

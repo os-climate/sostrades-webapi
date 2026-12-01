@@ -76,7 +76,7 @@ class ExecutionMySQLHandler(Handler):
 
         use_database_sql_request = text(f"USE `{self.__sql_alchemy_database_name}`;")
 
-        with engine.connect() as connection:
+        with engine.begin() as connection:
             # Select by default this database to perform further request
             connection.execute(use_database_sql_request)
 

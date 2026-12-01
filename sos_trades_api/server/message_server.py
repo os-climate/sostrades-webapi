@@ -14,13 +14,6 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 '''
-# Monkey patch eventlet before all imports
-# Ignore checks, it HAS TO be made before imports
-# ruff: noqa: E402
-import eventlet
-
-eventlet.monkey_patch()
-
 # Set server name
 import os
 
@@ -32,7 +25,7 @@ from sos_trades_api.server.base_server import app
 
 # Initialize socket for messaging system
 socketio = SocketIO()
-socketio.init_app(app, cors_allowed_origins="*", async_mode="eventlet", async_handlers=True)
+socketio.init_app(app, cors_allowed_origins="*", async_mode="threading", async_handlers=True)
 
 # load & register APIs
 from sos_trades_api.routes.message import *
